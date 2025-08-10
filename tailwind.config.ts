@@ -97,6 +97,9 @@ export default {
 			},
 			fontWeight:{
 				'ultra-thin': '50',
+			},
+			boxShadow: {
+				neo: '0 0 15px 5px rgba(59, 130, 246, 0.3)', // A subtle blue glow
 			}
 		}
 	},

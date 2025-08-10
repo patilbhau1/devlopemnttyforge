@@ -16,7 +16,9 @@ import {
   Globe,
   Wifi
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { motion, useAnimation } from 'framer-motion';
+
 import Chatbot from "@/components/Chatbot";
 
 const Index = () => {
@@ -207,6 +209,31 @@ const Index = () => {
     }
   ];
 
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+
+  const h1Controls = useAnimation();
+  const pControls = useAnimation();
+  const buttonControls = useAnimation();
+  const buttonInnerControls = useAnimation(); // For the inner motion.div of the button
+
+  useEffect(() => {
+    const sequence = async () => {
+      // Animate h1 characters
+      await h1Controls.start("visible");
+
+      // Animate paragraph
+      await pControls.start({ opacity: 1, y: 0, transition: { delay: 0.15, duration: 0.4 } }); // Slightly slower subtitle
+
+      // Animate button container
+      await buttonControls.start({ opacity: 1, transition: { delay: 0.6, duration: 0.4 } }); // Slightly slower button container
+
+      // Animate button inner div
+      await buttonInnerControls.start({ width: "100%", transition: { delay: 0.08, duration: 0.4, ease: "easeInOut" } }); // Slightly slower button inner fill
+    };
+
+    sequence();
+  }, [h1Controls, pControls, buttonControls, buttonInnerControls]);
+
   return (
     <div className="min-h-screen bg-white">
       <Header />
@@ -215,18 +242,52 @@ const Index = () => {
       <section className="bg-gradient-to-br from-blue-50 to-indigo-100 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              Your Final Year Project, Simplified
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              We provide comprehensive support and guidance to help you excel in your final year projects. From ideation to execution, we're here to support you.
-            </p>
-            <Link to="/idea-generator">
-              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-                Get Started
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+            <motion.h1
+              className="text-4xl md:text-6xl font-bold text-gray-900 mb-6"
+              initial="hidden" // Keep initial for character stagger
+              animate={h1Controls}
+              variants={{
+                visible: { transition: { staggerChildren: 0.05 } },
+                hidden: {},
+              }}
+            >
+              {"Final Year Projects? That’s What We Do Best.".split("").map((char, index) => (
+                <motion.span key={index} variants={{
+                  hidden: { opacity: 0, x: -20 },
+                  visible: { opacity: 1, x: 0 }
+                }}>
+                  {char}
+                </motion.span>
+              ))}
+            </motion.h1>
+            <motion.p
+              className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto"
+              initial={{ opacity: 0, y: 20 }}
+              animate={pControls}
+            >
+              We’re here to make your final year project stress‑free. Whether you’re stuck on ideas or need help bringing them to life, we’ll guide you every step of the way—without breaking the bank.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={buttonControls}
+            >
+              <Link to="/choose-idea-path">
+                <Button
+                  size="lg"
+                  className="relative overflow-hidden border-2 border-blue-600 text-white bg-transparent hover:text-white text-lg px-8 py-3"
+                >
+                  <motion.div
+                    className="absolute inset-0 bg-blue-600"
+                    initial={{ width: 0 }}
+                    animate={buttonInnerControls}
+                  />
+                  <span className="relative z-10 flex items-center">
+                    Get Started
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </span>
+                </Button>
+              </Link>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -325,7 +386,12 @@ const Index = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
             {softwarePlans.map((plan, index) => (
-              <Card key={index} className={`relative ${plan.popular ? 'ring-2 ring-blue-600 scale-105' : ''}`}>
+              <Card
+                key={index}
+                className={`relative ${plan.popular ? 'ring-2 ring-blue-600 scale-105' : ''}`}
+                onMouseEnter={() => setHoveredCard(index)}
+                onMouseLeave={() => setHoveredCard(null)}
+              >
                 {plan.popular && (
                   <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600">
                     Most Popular
@@ -347,10 +413,23 @@ const Index = () => {
                   </Button>
                   <ul className="space-y-3">
                     {plan.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-center">
+                      <motion.li
+                        key={featureIndex}
+                        className="flex items-center"
+                        // Features are visible by default, so no initial hidden state
+                        animate={hoveredCard === index ? { x: [0, 10, -10, 10, 0] } : { x: 0 }} // More pronounced shake on hover
+                        transition={{
+                          x: {
+                            type: "spring",
+                            stiffness: 400, // Even snappier shake
+                            damping: 8,    // Slightly reduced damping
+                            delay: hoveredCard === index ? featureIndex * 0.05 : 0 // Faster stagger
+                          }
+                        }}
+                      >
                         <CheckCircle className="w-4 h-4 text-green-600 mr-2" />
                         <span className="text-sm">{feature}</span>
-                      </li>
+                      </motion.li>
                     ))}
                   </ul>
                 </CardContent>
@@ -421,7 +500,7 @@ const Index = () => {
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Too lazy to make your final year project? No worries — we've got your back. Let us handle the hard stuff while you chill (a little).
           </p>
-          <Link to="/idea-generator">
+          <Link to="/choose-idea-path">
             <Button size="lg" variant="secondary">
               Get Started Now
               <ArrowRight className="ml-2 w-5 h-5" />

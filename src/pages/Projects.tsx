@@ -62,7 +62,7 @@ const Projects = () => {
       tags: ["ESP32", "Blynk", "IoT", "Soil Sensor"],
       difficulty: "Intermediate",
       duration: "6-8 weeks",
-      price: "₹2000",
+      price: "₹2500",
       url: "#"
     },
     {
@@ -74,7 +74,7 @@ const Projects = () => {
       tags: ["Arduino", "Python", "Relay"],
       difficulty: "Beginner",
       duration: "4-6 weeks",
-      price: "₹1500",
+      price: "₹2500",
       url: "#"
     },
     {
@@ -86,7 +86,7 @@ const Projects = () => {
       tags: ["ESP32", "Bluetooth", "MacroPad", "OLED"],
       difficulty: "Expert",
       duration: "8-10 weeks",
-      price: "₹3000",
+      price: "₹4000",
       url: "#"
     }
   ];

@@ -18,6 +18,7 @@ const IdeaGenerator = () => {
   const [generatedIdea, setGeneratedIdea] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showIdea, setShowIdea] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const navigate = useNavigate();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -30,6 +31,7 @@ const IdeaGenerator = () => {
   const generateProjectIdea = async (interests: string) => {
     const systemPrompt = `You are a final year engineering project guide. Generate a unique and practical software project idea based on the user's interests. Be specific, innovative in just less than 40 words, and mention the tech stack if relevant.`;
     const payload = {
+      model: 'gemini-2.0-flash', // Explicitly set the model
       contents: [
         {
           role: 'user',
@@ -78,15 +80,19 @@ const IdeaGenerator = () => {
     // 3. Error handling
     if (error) {
       console.error("Supabase insert error:", error.message);
-      alert("Failed to submit your idea. Try again.");
+      alert("Failed to submit your idea. Try again."); // Keep alert for error for now
       return;
     }
 
     // 4. Success flow
-    alert("Your project idea has been submitted! We'll contact you soon.");
-    setFormData({ name: "", phoneNo: "", interests: "" });
-    setGeneratedIdea("");
-    setShowIdea(false);
+    setShowSuccessMessage(true); // Show success message
+    setTimeout(() => {
+      setShowSuccessMessage(false); // Hide message
+      setFormData({ name: "", phoneNo: "", interests: "" }); // Clear form
+      setGeneratedIdea(""); // Clear generated idea
+      setShowIdea(false); // Hide idea display
+      navigate('/idea-generator'); // Redirect back to idea generator or home
+    }, 3000); // Show for 3 seconds
   };
 
 
@@ -198,6 +204,41 @@ const IdeaGenerator = () => {
         </motion.button>
       </motion.div>
       <Footer />
+      {showSuccessMessage && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ duration: 0.5 }}
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"
+        >
+          <motion.div
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="bg-white p-8 rounded-lg shadow-2xl text-center max-w-md mx-4"
+          >
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+              className="text-6xl mb-4"
+            >
+              🎉
+            </motion.div>
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">Idea Submitted!</h2>
+            <p className="text-lg text-gray-600 mb-6">
+              Your project idea has been successfully submitted for further assistance.
+            </p>
+            <motion.div
+              animate={{ rotate: [0, 10, -10, 0] }}
+              transition={{ duration: 0.8, repeat: Infinity, ease: "easeInOut" }}
+              className="text-4xl"
+            >
+              💡✨
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 };

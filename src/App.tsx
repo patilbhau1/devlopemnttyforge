@@ -13,6 +13,7 @@ import IdeaGenerator from "./pages/IdeaGenerator";
 import ApprovedIdeaPage from "./pages/ApprovedIdeaPage";
 import AuthCallback from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
+import ChooseIdeaPath from "./pages/ChooseIdeaPath";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/idea-generator" element={<IdeaGenerator />} />
           <Route path="/approved-idea" element={<ApprovedIdeaPage />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/choose-idea-path" element={<ChooseIdeaPath />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
